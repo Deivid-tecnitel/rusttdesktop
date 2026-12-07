@@ -1155,6 +1155,7 @@ class _MonitorMenu extends StatelessWidget {
           RxInt display = CurrentDisplayState.find(id);
 
           final isAllMonitors = i == kAllDisplayValue;
+          if (isAllMonitors) return const SizedBox.shrink();
           final width = SimpleWrapper<double>(0);
           Widget? monitorsIcon;
           if (isAllMonitors) {
@@ -1203,7 +1204,7 @@ class _MonitorMenu extends StatelessWidget {
       monitorList.add(buildMonitorButton(i));
     }
     if (supportIndividualWindows && pi.displays.length > 1) {
-      monitorList.add(buildMonitorButton(kAllDisplayValue));
+      //monitorList.add(buildMonitorButton(kAllDisplayValue));
     }
     return monitorList;
   }
@@ -3762,7 +3763,7 @@ class _MinimizedMonitorSwitchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const double iconSize = 20;
+    const double iconSize = 16;
     final cycle = _MonitorCycle(id, ffi);
 
     return Obx(() {
@@ -3781,41 +3782,78 @@ class _MinimizedMonitorSwitchButton extends StatelessWidget {
 
       return Tooltip(
         message: cycle.tooltip,
-        child: TextButton(
-          onPressed: cycle.next,
-          style: ButtonStyle(
-            minimumSize: MaterialStateProperty.all(const Size(0, 0)),
-            padding: MaterialStateProperty.all(EdgeInsets.zero),
-            backgroundColor: MaterialStateProperty.resolveWith((states) {
-              if (states.contains(MaterialState.hovered)) {
-                return _ToolbarTheme.blueColor.withOpacity(0.15);
-              }
-              return null;
-            }),
-          ),
-          child: Stack(
-            alignment: const Alignment(0, -0.125),
-            children: [
-              SvgPicture.asset(
-                'assets/display_switcher.svg',
-                colorFilter:
-                    ColorFilter.mode(_ToolbarTheme.blueColor, BlendMode.srcIn),
-                width: iconSize,
-                height: iconSize,
-              ),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 9,
-                  height: 1,
-                  fontWeight: FontWeight.bold,
+        child: SizedBox(
+          width: 22,
+          height: 22,
+          child: TextButton(
+            onPressed: cycle.next,
+            style: ButtonStyle(
+              minimumSize: MaterialStateProperty.all(const Size(0, 0)),
+              padding: MaterialStateProperty.all(EdgeInsets.zero),
+              backgroundColor: MaterialStateProperty.resolveWith((states) {
+                if (states.contains(MaterialState.hovered)) {
+                  return _ToolbarTheme.blueColor.withOpacity(0.15);
+                }
+                return null;
+              }),
+            ),
+            child: Stack(
+              alignment: const Alignment(0, -0.125),
+              children: [
+                SvgPicture.asset(
+                  'assets/display_switcher.svg',
+                  colorFilter: ColorFilter.mode(
+                      _ToolbarTheme.blueColor, BlendMode.srcIn),
+                  width: iconSize,
+                  height: iconSize,
                 ),
-              ),
-            ],
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    height: 1,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
     });
+  }
+}
+
+/// Botões 1, 2... de seleção de monitor, para uso na barra da janela.
+class MonitorQuickButtons extends StatelessWidget {
+  final String id;
+  final FFI ffi;
+  const MonitorQuickButtons({Key? key, required this.id, required this.ffi})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ffi.ffiModel,
+      builder: (context, _) {
+        if (ffi.ffiModel.pi.displays.length < 2) {
+          return const SizedBox.shrink();
+        }
+        final menu = _MonitorMenu(
+          id: id,
+          ffi: ffi,
+          edge: _ToolbarEdge.values.first,
+          setRemoteState: (_) {},
+        );
+        return SizedBox(
+          height: 28,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: menu.buildMultiMonitorMenu(context),
+          ),
+        );
+      },
+    );
   }
 }

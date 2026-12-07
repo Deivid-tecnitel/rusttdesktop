@@ -139,6 +139,12 @@ class _ConnectionTabPageState extends State<ConnectionTabPage> {
         tail: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Obx(() {
+              final info = tabController.state.value.selectedTabInfo;
+              if (info.page is! RemotePage) return const SizedBox.shrink();
+              final rp = info.page as RemotePage;
+              return MonitorQuickButtons(id: rp.id, ffi: rp.ffi);
+            }),
             _RelativeMouseModeHint(tabController: tabController),
             const AddButton(),
           ],
