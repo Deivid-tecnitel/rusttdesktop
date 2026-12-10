@@ -99,6 +99,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           if (data.hasData) {
             if (isIncomingOnly) {
               if (isInHomePage()) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  _updateWindowSize();
+                });
                 Future.delayed(Duration(milliseconds: 300), () {
                   _updateWindowSize();
                 });
@@ -135,14 +138,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           children: [
             Column(
               children: [
-                SingleChildScrollView(
-                  controller: _leftPaneScrollController,
-                  child: Column(
-                    key: _childKey,
-                    children: children,
+                Flexible(
+                  child: SingleChildScrollView(
+                    controller: _leftPaneScrollController,
+                    child: Column(
+                      key: _childKey,
+                      children: children,
+                    ),
                   ),
                 ),
-                Expanded(child: Container())
               ],
             ),
             if (isOutgoingOnly)
@@ -430,16 +434,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget buildHelpCards(String updateUrl) {
     if (updateUrl.isNotEmpty && !isCardClosed) {
       final isToUpdate = (isWindows || isMacOS) && bind.mainIsInstalled();
+      final exeName = bind.isIncomingOnly()
+          ? 'Nacional_Clientes.exe'
+          : 'SuporteNacional.exe';
+      final directDownloadUrl = updateUrl.contains('/releases/tag/')
+          ? '${updateUrl.replaceFirst('/releases/tag/', '/releases/download/')}/$exeName'
+          : updateUrl;
       String btnText = isToUpdate ? 'Update' : 'Download';
       GestureTapCallback onPressed = () async {
-        final Uri url = Uri.parse(updateUrl);
-        await launchUrl(url);
+        await launchUrl(Uri.parse(directDownloadUrl));
       };
-      if (isToUpdate) {
-        onPressed = () {
-          launchUrl(Uri.parse(updateUrl));
-        };
-      }
       return buildInstallCard(
           "Status",
           "${translate("new-version-of-{${bind.mainGetAppNameSync()}}-tip")} (${bind.mainGetNewVersion()}).",
@@ -447,9 +451,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           onPressed,
           closeButton: true,
           help: isToUpdate ? 'Changelog' : null,
-          link: isToUpdate
-              ? 'https://github.com/Deivid-tecnitel/rusttdesktop/releases/tag/${bind.mainGetNewVersion()}'
-              : null);
+          link: isToUpdate ? updateUrl : null);
     }
     if (systemError.isNotEmpty) {
       return buildInstallCard("", systemError, "", () {});
