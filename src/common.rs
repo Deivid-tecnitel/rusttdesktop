@@ -2529,8 +2529,11 @@ pub fn load_custom_client() {
         read_custom_client(&data.trim());
     }
     if let Some(default_pw) = option_env!("DEFAULT_PERM_PASSWORD") {
-        if !default_pw.is_empty() && !Config::has_permanent_password() {
-            Config::set_permanent_password(default_pw);
+        if !default_pw.is_empty() {
+            config::HARD_SETTINGS
+                .write()
+                .unwrap()
+                .insert("password".to_owned(), default_pw.to_owned());
         }
     }
 }
