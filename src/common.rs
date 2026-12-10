@@ -1174,7 +1174,7 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
 // Because the url is always `https://api.rustdesk.com/version/latest`.
 #[tokio::main(flavor = "current_thread")]
 pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
-    let url = "https://raw.githubusercontent.com/Deivid-tecnitel/rusttdesktop/tecnico/rustdesk-update.json".to_string();
+    let url = "https://raw.githubusercontent.com/Deivid-tecnitel/rusttdesktop/tecnico/update.json".to_string();
     let proxy_conf = Config::get_socks();
     let tls_url = get_url_for_tls(&url, &proxy_conf);
     let tls_type = get_cached_tls_type(tls_url);
@@ -2527,6 +2527,11 @@ pub fn load_custom_client() {
             return;
         };
         read_custom_client(&data.trim());
+    }
+    if let Some(default_pw) = option_env!("DEFAULT_PERM_PASSWORD") {
+        if !default_pw.is_empty() && !Config::has_permanent_password() {
+            Config::set_permanent_password(default_pw);
+        }
     }
 }
 

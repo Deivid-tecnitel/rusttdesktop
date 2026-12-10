@@ -3770,20 +3770,17 @@ Color? disabledTextColor(BuildContext context, bool enabled) {
       : Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6);
 }
 
-Widget loadPowered(BuildContext context) {
-  if (bind.mainGetBuildinOption(key: "hide-powered-by-me") == 'Y') {
-    return SizedBox.shrink();
-  }
+Widget _buildPoweredLink(BuildContext context, String label, String url) {
   return MouseRegion(
     cursor: SystemMouseCursors.click,
     child: GestureDetector(
       onTap: () {
-        launchUrl(Uri.parse('https://rustdesk.com'));
+        launchUrl(Uri.parse(url));
       },
       child: Opacity(
           opacity: 0.5,
           child: Text(
-            translate("powered_by_me"),
+            label,
             overflow: TextOverflow.clip,
             style: Theme.of(context)
                 .textTheme
@@ -3791,6 +3788,22 @@ Widget loadPowered(BuildContext context) {
                 ?.copyWith(fontSize: 9, decoration: TextDecoration.underline),
           )),
     ),
+  );
+}
+
+Widget loadPowered(BuildContext context) {
+  if (bind.mainGetBuildinOption(key: "hide-powered-by-me") == 'Y') {
+    return SizedBox.shrink();
+  }
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _buildPoweredLink(
+          context, translate("powered_by_me"), 'https://rustdesk.com'),
+      const SizedBox(height: 2),
+      _buildPoweredLink(context, 'Código fonte NacionalDesk',
+          'https://github.com/Deivid-tecnitel/rusttdesktop'),
+    ],
   ).marginOnly(top: 6);
 }
 
@@ -4107,18 +4120,16 @@ void earlyAssert() {
 
 void checkUpdate() {
   if (!isWeb) {
-    if (!bind.isCustomClient()) {
-      platformFFI.registerEventHandler(
-          kCheckSoftwareUpdateFinish, kCheckSoftwareUpdateFinish,
-          (Map<String, dynamic> evt) async {
-        if (evt['url'] is String) {
-          stateGlobal.updateUrl.value = evt['url'];
-        }
-      });
-      Timer(const Duration(seconds: 1), () async {
-        bind.mainGetSoftwareUpdateUrl();
-      });
-    }
+    platformFFI.registerEventHandler(
+        kCheckSoftwareUpdateFinish, kCheckSoftwareUpdateFinish,
+        (Map<String, dynamic> evt) async {
+      if (evt['url'] is String) {
+        stateGlobal.updateUrl.value = evt['url'];
+      }
+    });
+    Timer(const Duration(seconds: 1), () async {
+      bind.mainGetSoftwareUpdateUrl();
+    });
   }
 }
 
